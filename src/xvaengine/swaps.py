@@ -41,11 +41,15 @@ def swap_values(
     The floating coupon in progress was fixed at the last reset date, so `times` must
     contain the quarterly reset dates.
     """
+
     values = np.zeros(factors.shape)
     index = {round(float(t), 9): k for k, t in enumerate(times)}
+
     for k, t in enumerate(times):
         if t > swap.maturity - 1e-9:
             continue
+
+        # Remaining fixed payments, and the next floating payment.
         fixed = swap.fixed_dates[swap.fixed_dates > t + 1e-9]
         payment = swap.float_dates[swap.float_dates > t + 1e-9][0]
         reset = round(float(payment - 0.25), 9)
@@ -53,6 +57,9 @@ def swap_values(
         # 1 + accrued floating coupon = 1 / P(reset, payment)
         growth = 1.0 / model.bond(reset, payment, factors[:, index[reset]])[:, 0]
         floating = growth * bonds[:, -1] - bonds[:, -2]
+
+        # Payer swap: receive floating, pay fixed.
         payer = floating - 0.5 * swap.fixed_rate * bonds[:, :-1].sum(axis=1)
         values[:, k] = swap.notional * (payer if swap.pay_fixed else -payer)
+
     return values
