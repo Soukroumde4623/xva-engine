@@ -36,11 +36,7 @@ def par_rate(curve: DiscountCurve, maturity: float) -> float:
 def swap_values(
     swap: Swap, model: HullWhite, times: np.ndarray, factors: np.ndarray
 ) -> np.ndarray:
-    """Value on every path and date, after any payment due on that date.
-
-    The floating coupon in progress was fixed at the last reset date, so `times` must
-    contain the quarterly reset dates.
-    """
+    """Value on every path and date, after any payment due on that date."""
 
     values = np.zeros(factors.shape)
     index = {round(float(t), 9): k for k, t in enumerate(times)}

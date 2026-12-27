@@ -1,7 +1,4 @@
-"""Exposure profiles and valuation adjustments.
-
-Signs: every number is a cost to the bank when positive, except DVA and FBA, which are gains.
-"""
+"""Exposure profiles and valuation adjustments."""
 
 from __future__ import annotations
 
@@ -17,17 +14,9 @@ from .swaps import Swap, swap_values
 MARGIN_PERIOD = 10 / 252
 
 
-# -----------------------------------------------------------------------------
-# Inputs
-# -----------------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class Csa:
-    """Two-way variation margin with a common threshold and daily calls.
-
-    On default, the last margin received is the one of `margin_period` years earlier.
-    """
+    """Two-way variation margin with a common threshold and daily calls."""
 
     threshold: float = 0.0
     margin_period: float = MARGIN_PERIOD
@@ -45,11 +34,6 @@ class Market:
     @property
     def model(self) -> HullWhite:
         return HullWhite(self.curve, self.mean_reversion, self.volatility)
-
-
-# -----------------------------------------------------------------------------
-# Exposure
-# -----------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -147,11 +131,6 @@ class _WithoutNetting(Exposure):
         return np.quantile(self.gross_positive, level, axis=0)
 
 
-# -----------------------------------------------------------------------------
-# Valuation adjustments
-# -----------------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class Xva:
     cva: float
@@ -170,11 +149,7 @@ def _average(values: np.ndarray) -> np.ndarray:
 
 
 def compute_xva(exposure: Exposure, market: Market) -> Xva:
-    """Bilateral adjustments with independent defaults, trapezoidal rule between dates.
-
-    The first default stops the contract, so each leg carries the survival of the other party.
-    DVA and FBA both reward the bank for its own spread: do not add them up.
-    """
+    """Bilateral adjustments with independent defaults, trapezoidal rule between dates."""
 
     t = exposure.times
 
@@ -202,17 +177,8 @@ def compute_xva(exposure: Exposure, market: Market) -> Xva:
     )
 
 
-# -----------------------------------------------------------------------------
-# Wrong-way risk
-# -----------------------------------------------------------------------------
-
-
 def wrong_way_cva(exposure: Exposure, market: Market, dependence: float) -> float:
-    """CVA when the counterparty hazard rate moves with rates (Hull and White, 2012).
-
-    hazard = exp(a(t) + dependence * x / sd(x)), with a(t) chosen so that the average survival
-    still matches the CDS curve. Positive dependence: default is more likely when rates rise.
-    """
+    """CVA when the counterparty hazard rate moves with rates (Hull and White, 2012)."""
 
     t = exposure.times
     survival = market.counterparty.survival(t)
@@ -242,11 +208,6 @@ def wrong_way_cva(exposure: Exposure, market: Market, dependence: float) -> floa
         alive = still
 
     return (1.0 - market.counterparty.recovery) * total
-
-
-# -----------------------------------------------------------------------------
-# Sensitivities
-# -----------------------------------------------------------------------------
 
 
 def sensitivities(

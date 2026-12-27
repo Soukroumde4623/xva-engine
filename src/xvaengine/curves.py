@@ -25,11 +25,6 @@ TREASURY_COLUMNS = {
 }
 
 
-# -----------------------------------------------------------------------------
-# Discount curve
-# -----------------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class DiscountCurve:
     """Continuously compounded zero rates, linear between nodes and flat outside."""
@@ -81,11 +76,6 @@ class DiscountCurve:
         return cls.from_par_yields(
             list(TREASURY_COLUMNS.values()), row.to_numpy() / 100.0
         )
-
-
-# -----------------------------------------------------------------------------
-# Default curve
-# -----------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)

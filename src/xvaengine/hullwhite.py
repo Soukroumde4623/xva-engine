@@ -1,8 +1,4 @@
-"""One-factor Hull-White model, fitted exactly to the initial curve.
-
-The short rate is r(t) = x(t) + alpha(t) with dx = -a x dt + sigma dW and x(0) = 0.
-alpha never has to be computed: it only enters through the initial discount factors.
-"""
+"""One-factor Hull-White model, fitted exactly to the initial curve."""
 
 from __future__ import annotations
 
@@ -49,10 +45,7 @@ class HullWhite:
     def simulate(
         self, times: np.ndarray, paths: int, seed: int
     ) -> tuple[np.ndarray, np.ndarray]:
-        """Exact joint simulation of the factor and the discount factor, with antithetic paths.
-
-        Returns two arrays of shape (paths, len(times)).
-        """
+        """Exact joint simulation of the factor and the discount factor, with antithetic paths."""
 
         if paths % 2:
             raise ValueError(
@@ -107,11 +100,7 @@ class HullWhite:
         ) * norm.cdf(-h)
 
     def swaption(self, expiry: float, dates, coupons, payer: bool = True) -> float:
-        """Option to enter a swap at `expiry` (Jamshidian, 1989).
-
-        `coupons` are the fixed payments (rate times year fraction) on `dates`; the floating
-        leg is worth 1 - P(expiry, last date) at expiry.
-        """
+        """Option to enter a swap at `expiry` (Jamshidian, 1989)."""
 
         dates = np.asarray(dates, dtype=float)
         amounts = np.asarray(coupons, dtype=float).copy()
